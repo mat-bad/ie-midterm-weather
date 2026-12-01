@@ -7,9 +7,11 @@
 
 ## Implementation
 
+- Read [`PLAN.md`](PLAN.md) when implementing or reviewing an increment. Use its feature scope and browser checklist, and keep each increment runnable on its own checkout.
 - Use only vanilla HTML, CSS, and JavaScript with native browser APIs. Frameworks and third-party code libraries are prohibited.
+- Keep the three application files at the repository root: `index.html`, `style.css`, and `script.js`.
 - Keep code readable. Use semantic HTML and accessible controls, and handle invalid input and failures where applicable.
-- Before committing, exercise the affected user flows in a browser and check them against the relevant requirements in `STATEMENTS/`.
+- Run `make serve` from the repository root and open `http://127.0.0.1:8000/`. Before committing, run the increment's browser checks and recheck affected earlier flows against `STATEMENTS/`.
 
 ## Git workflow
 
