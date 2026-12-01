@@ -1,0 +1,5 @@
+/* Keep the page title readable across viewport sizes. */
+body {
+  margin: 1rem;
+  font-family: system-ui, sans-serif;
+}
