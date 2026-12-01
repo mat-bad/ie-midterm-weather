@@ -1,5 +1,242 @@
-/* Keep the page title readable across viewport sizes. */
+/* Set a neutral backdrop and use the device's Persian-capable fonts. */
 body {
-  margin: 1rem;
+  margin: 0;
   font-family: system-ui, sans-serif;
+  line-height: 1.6;
+  color: #132a40;
+  background: #f2f6fb;
+}
+
+/* Keep the search and weather sections within a readable column. */
+main {
+  max-inline-size: 46rem;
+  margin-inline: auto;
+  padding: clamp(1.5rem, 6vw, 4rem) 1rem 2rem;
+}
+
+/* Give the page title some space above the search controls. */
+h1 {
+  margin: 0 0 1.25rem;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+}
+
+/* Put the search form on a surface distinct from the weather card. */
+.search-form {
+  padding: clamp(1rem, 4vw, 1.5rem);
+  border: 1px solid #d5e0eb;
+  border-radius: 1.25rem;
+  background: #fff;
+}
+
+/* Place the field label above both controls. */
+.search-form label {
+  display: block;
+  margin-block-end: 0.5rem;
+  font-weight: 700;
+}
+
+/* Let the text field shrink beside the button on a narrow screen. */
+.search-controls {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* Make text entry match the page typography in both writing directions. */
+.search-controls input {
+  flex: 1;
+  min-inline-size: 0;
+  box-sizing: border-box;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #849ab0;
+  border-radius: 0.65rem;
+  color: inherit;
+  background: #fff;
+  font: inherit;
+}
+
+/* Mark blank submissions on the field as well as in the message area. */
+.search-controls input[aria-invalid="true"] {
+  border-color: #a33636;
+}
+
+/* Style the primary search action. */
+.search-controls button {
+  padding: 0.65rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.65rem;
+  color: #fff;
+  background: #185a8e;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Highlight the submit button when it is available. */
+.search-controls button:hover:not(:disabled) {
+  background: #104573;
+}
+
+/* Show that another search or city selection must wait. */
+.search-controls button:disabled,
+.city-option:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* Keep keyboard focus visible on the input and both kinds of buttons. */
+.search-controls :focus-visible,
+.city-option:focus-visible {
+  outline: 2px solid #185a8e;
+  outline-offset: 2px;
+}
+
+/* Place prompts, progress, and errors immediately beneath the search. */
+.message {
+  margin: 0.75rem 0;
+  color: #334d65;
+}
+
+/* Collapse the empty message area while keeping the live region present. */
+.message:empty {
+  margin: 0;
+}
+
+/* Space the city choices and card below the form. */
+.city-results,
+.weather-card {
+  margin-block-start: 1.25rem;
+}
+
+/* Set a consistent heading size for the results and current weather. */
+.city-results h2,
+.weather-card h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+/* Lay out the city choices as a vertical list. */
+.city-results ul {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.65rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Give each city a full-width pointer and keyboard target. */
+.city-option {
+  display: grid;
+  justify-items: start;
+  inline-size: 100%;
+  gap: 0.1rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #d5e0eb;
+  border-radius: 0.75rem;
+  color: inherit;
+  background: #fff;
+  font: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+/* Indicate which city choice is under the pointer. */
+.city-option:hover:not(:disabled) {
+  background: #e8f2fc;
+}
+
+/* Make the place name distinct from its province and country. */
+.city-name {
+  font-weight: 700;
+}
+
+/* Keep the province and country legible as secondary information. */
+.city-region {
+  color: #334d65;
+  font-size: 0.875rem;
+}
+
+/* Use a light sky for the day card and keep readings on translucent tiles. */
+.weather-card {
+  --reading-background: #ffffff80;
+  padding: clamp(1rem, 5vw, 2rem);
+  border: 1px solid #b8d3ee;
+  border-radius: 1.25rem;
+  background: linear-gradient(140deg, #e9f6ff, #c2ddf8);
+}
+
+/* Switch the card background, text, and reading tiles for night. */
+.weather-card.is-night {
+  --reading-background: #ffffff1c;
+  border-color: #263e66;
+  color: #f7fbff;
+  background: linear-gradient(140deg, #142541, #284975);
+}
+
+/* Place the country directly beneath the current-weather heading. */
+.weather-country {
+  margin: 0.25rem 0 0;
+  text-align: match-parent;
+  overflow-wrap: anywhere;
+}
+
+/* Keep the primary reading and weather condition together when space allows. */
+.weather-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  margin-block: 1rem 1.25rem;
+}
+
+/* Reset the default margins on the temperature and its value. */
+.current-temperature,
+.current-temperature dd,
+.weather-details dd {
+  margin: 0;
+}
+
+/* Make the actual temperature the most prominent reading. */
+.current-temperature dd {
+  font-size: clamp(2rem, 7vw, 3.5rem);
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+/* Align the condition symbol with its Persian description. */
+.weather-condition {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-weight: 700;
+}
+
+/* Size the symbol separately so the accompanying text stays readable. */
+#weather-symbol {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+/* Let secondary readings wrap into rows on narrow screens. */
+.weather-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+  gap: 0.5rem;
+  margin: 0;
+}
+
+/* Group each secondary reading with its label. */
+.weather-details > div {
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.75rem;
+  background: var(--reading-background);
+}
+
+/* Make secondary values easy to scan. */
+.weather-details dd {
+  font-weight: 700;
 }
