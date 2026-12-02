@@ -45,14 +45,24 @@ const WEATHER_CONDITIONS = [
 const UNKNOWN_CONDITION = { description: 'نامشخص', symbol: '؟' };
 const UNKNOWN_COUNTRY = 'کشور نامشخص';
 const REQUEST_ERROR = 'دریافت اطلاعات ممکن نشد. دوباره تلاش کنید.';
+const CITY_SEARCH_ERROR = 'جست‌وجوی شهر انجام نشد. دوباره تلاش کنید.';
+const WEATHER_REFRESH_ERROR = 'دریافت وضعیت هوا انجام نشد. دوباره تلاش کنید.';
 const numberFormat = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 2 });
 const weekdayFormat = new Intl.DateTimeFormat('fa-IR', { weekday: 'long', timeZone: 'UTC' });
 
-// Read the JSON from a successful Open-Meteo GET response.
+// Distinguish failed requests from responses with unreadable data.
+class WeatherRequestError extends Error {}
+
+// Read JSON after confirming the network request and HTTP status succeeded.
 async function requestJson(url) {
-  const response = await fetch(url);
+  let response;
+  try {
+    response = await fetch(url);
+  } catch (error) {
+    throw new WeatherRequestError('Open-Meteo could not be reached', { cause: error });
+  }
   if (!response.ok) {
-    throw new Error(`Open-Meteo returned HTTP ${response.status}`);
+    throw new WeatherRequestError(`Open-Meteo returned HTTP ${response.status}`);
   }
   return response.json();
 }
@@ -229,7 +239,7 @@ function showWeather(city, response, source = '') {
   message.textContent = '';
 }
 
-// Use the same weather request and display for automatic and manual city selection.
+// Load weather and report whether any readings were displayed.
 async function loadWeather(city) {
   hideWeather();
   const cached = readCachedWeather(city);
@@ -238,14 +248,25 @@ async function loadWeather(city) {
     if (age < CACHE_MAX_AGE) {
       const minutes = numberFormat.format(Math.floor(age / MINUTE_MS));
       showWeather(city, cached.response, `داده از حافظهٔ موقت · دریافت‌شده ${minutes} دقیقه پیش`);
-      return;
+      return true;
     }
   }
 
   message.textContent = 'در حال دریافت وضعیت هوا…';
-  const response = await fetchWeather(city);
+  let response;
+  try {
+    response = await fetchWeather(city);
+  } catch (error) {
+    if (!(error instanceof WeatherRequestError)) throw error;
+
+    if (cached) showWeather(city, cached.response, 'داده‌ی قدیمی');
+    message.textContent = WEATHER_REFRESH_ERROR;
+    return cached !== null;
+  }
+
   saveWeather(city, response);
   showWeather(city, response);
+  return true;
 }
 
 // Fetch weather for an explicit choice and return focus to it if the request fails.
@@ -255,8 +276,7 @@ async function selectCity(city, button) {
   setPending(true);
   let focusTarget = button;
   try {
-    await loadWeather(city);
-    focusTarget = weatherTitle;
+    if (await loadWeather(city)) focusTarget = weatherTitle;
   } catch {
     message.textContent = REQUEST_ERROR;
   } finally {
@@ -290,15 +310,14 @@ async function search(event) {
     if (cities.length === 0) {
       message.textContent = 'شهری با این نام پیدا نشد';
     } else if (cities.length === 1) {
-      await loadWeather(cities[0]);
-      focusTarget = weatherTitle;
+      if (await loadWeather(cities[0])) focusTarget = weatherTitle;
     } else {
       showCityChoices(cities);
       message.textContent = '';
       focusTarget = cityList.querySelector('button');
     }
-  } catch {
-    message.textContent = REQUEST_ERROR;
+  } catch (error) {
+    message.textContent = error instanceof WeatherRequestError ? CITY_SEARCH_ERROR : REQUEST_ERROR;
   } finally {
     setPending(false);
     focusTarget.focus();
