@@ -375,6 +375,19 @@ h1 {
   font-weight: 700;
 }
 
+/* Credit the weather and geographic data sources beneath the results. */
+.data-credits {
+  margin-block-start: 1.5rem;
+  color: #334d65;
+  font-size: 0.875rem;
+}
+
+/* Keep attribution links visibly interactive. */
+.data-credits a {
+  color: #185a8e;
+  text-underline-offset: 0.15em;
+}
+
 /* Stack the seven forecast cards below 600 px. */
 @media (width < 600px) {
   /* Keep all cards within the page width. */
