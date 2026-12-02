@@ -5,6 +5,8 @@ const message = document.querySelector('#message');
 const cityResults = document.querySelector('#city-results');
 const cityList = document.querySelector('#city-list');
 const cityOptionTemplate = document.querySelector('#city-option');
+const recentCitiesSection = document.querySelector('#recent-cities');
+const recentCityList = document.querySelector('#recent-city-list');
 const weatherCard = document.querySelector('#current-weather');
 const weatherTitle = document.querySelector('#weather-title');
 const weatherSource = document.querySelector('#weather-source');
@@ -31,6 +33,8 @@ const FORECAST_DAYS = 7;
 const MINUTE_MS = 60_000;
 const CACHE_MAX_AGE = 30 * MINUTE_MS;
 const TEMPERATURE_UNIT_KEY = 'weather:temperature-unit';
+const RECENT_CITIES_KEY = 'weather:recent-cities';
+const RECENT_CITY_LIMIT = 5;
 
 const WEATHER_CONDITIONS = [
   { codes: [0], description: 'صاف', symbol: '☀️' },
@@ -53,6 +57,7 @@ const numberFormat = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 2 }
 const weekdayFormat = new Intl.DateTimeFormat('fa-IR', { weekday: 'long', timeZone: 'UTC' });
 let useFahrenheit = readTemperaturePreference();
 let displayedWeather = null;
+let recentCities = readRecentCities();
 
 // Distinguish failed requests from responses with unreadable data.
 class WeatherRequestError extends Error {}
@@ -81,14 +86,16 @@ async function findCities(cityName) {
   }
 
   const cities = response.results === undefined ? [] : response.results;
-  // Each selectable location needs a name and coordinates for a weather request.
-  if (!Array.isArray(cities) || !cities.every(city => (
-    typeof city?.name === 'string' && city.name.trim() &&
-    Number.isFinite(city.latitude) && Number.isFinite(city.longitude)
-  ))) {
+  if (!Array.isArray(cities) || !cities.every(isValidCity)) {
     throw new Error('Invalid geocoding results');
   }
   return cities;
+}
+
+// Require a name and coordinates for geocoded and saved locations.
+function isValidCity(city) {
+  return typeof city?.name === 'string' && city.name.trim().length > 0 &&
+    Number.isFinite(city.latitude) && Number.isFinite(city.longitude);
 }
 
 // Fetch current conditions and seven days in the selected location's timezone.
@@ -192,30 +199,71 @@ function toggleTemperatureUnit() {
   renderWeatherReadings(displayedWeather.city, displayedWeather.response);
 }
 
+// Restore the previously viewed locations when storage is available.
+function readRecentCities() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(RECENT_CITIES_KEY));
+    return Array.isArray(saved) ? saved.filter(isValidCity).slice(0, RECENT_CITY_LIMIT) : [];
+  } catch {
+    return [];
+  }
+}
+
+// Move the displayed location to the front using coordinates as its identity.
+function rememberCity(city) {
+  const { name, admin1, country, latitude, longitude } = city;
+  const location = { name, admin1, country, latitude, longitude };
+  // Leave any other locations with the same name in the list.
+  const otherCities = recentCities.filter(other => other.latitude !== latitude || other.longitude !== longitude);
+  recentCities = [location, ...otherCities].slice(0, RECENT_CITY_LIMIT);
+  try {
+    localStorage.setItem(RECENT_CITIES_KEY, JSON.stringify(recentCities));
+  } catch {
+    // Keep the list usable in memory for the current visit.
+  }
+  showRecentCities();
+}
+
+// Show the current recent-city order or hide the empty list.
+function showRecentCities() {
+  const options = document.createDocumentFragment();
+  for (const city of recentCities) {
+    options.append(createCityOption(city));
+  }
+  recentCityList.replaceChildren(options);
+  recentCitiesSection.hidden = recentCities.length === 0;
+}
+
 // Use the statement's weather code groups for the text and symbol.
 function weatherCondition(code) {
   return WEATHER_CONDITIONS.find(condition => condition.codes.includes(code)) ?? UNKNOWN_CONDITION;
 }
 
-// Keep the form and city buttons in the same pending state.
+// Keep the form, search results, and recent cities in the same pending state.
 function setPending(pending) {
   searchButton.disabled = pending;
-  for (const button of cityList.querySelectorAll('button')) {
+  for (const button of document.querySelectorAll('.city-option')) {
     button.disabled = pending;
   }
 }
 
-// Create a keyboard-operable choice for each place with its geographic context.
+// Share the city button markup and coordinate-based selection across both lists.
+function createCityOption(city) {
+  const option = cityOptionTemplate.content.cloneNode(true);
+  const button = option.querySelector('button');
+  button.disabled = searchButton.disabled;
+  option.querySelector('.city-name').textContent = city.name;
+  option.querySelector('.city-province').textContent = city.admin1 || 'استان نامشخص';
+  option.querySelector('.city-country').textContent = city.country || UNKNOWN_COUNTRY;
+  // Keep the location record with the button that selects it.
+  button.addEventListener('click', () => selectCity(city, button));
+  return option;
+}
+
+// List all geocoding matches when the user needs to choose one.
 function showCityChoices(cities) {
   for (const city of cities) {
-    const option = cityOptionTemplate.content.cloneNode(true);
-    const button = option.querySelector('button');
-    option.querySelector('.city-name').textContent = city.name;
-    option.querySelector('.city-province').textContent = city.admin1 || 'استان نامشخص';
-    option.querySelector('.city-country').textContent = city.country || UNKNOWN_COUNTRY;
-    // Keep the API location record with the button that selects it.
-    button.addEventListener('click', () => selectCity(city, button));
-    cityList.append(option);
+    cityList.append(createCityOption(city));
   }
   cityResults.hidden = false;
 }
@@ -277,6 +325,7 @@ function showWeather(city, response, source = '') {
   weatherSource.textContent = source;
   weatherSource.hidden = !source;
   renderWeatherReadings(city, response);
+  rememberCity(city);
   message.textContent = '';
 }
 
@@ -314,6 +363,10 @@ async function loadWeather(city) {
 async function selectCity(city, button) {
   if (searchButton.disabled) return;
 
+  if (recentCityList.contains(button)) {
+    cityResults.hidden = true;
+    cityList.replaceChildren();
+  }
   setPending(true);
   let focusTarget = button;
   try {
@@ -376,3 +429,4 @@ function clearInputError() {
 searchForm.addEventListener('submit', search);
 cityInput.addEventListener('input', clearInputError);
 temperatureUnit.addEventListener('click', toggleTemperatureUnit);
+showRecentCities();

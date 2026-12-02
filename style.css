@@ -157,6 +157,33 @@ h1 {
   font-size: 0.875rem;
 }
 
+/* Place recently viewed places directly below the form. */
+.recent-cities {
+  margin-block-start: 1rem;
+}
+
+/* Keep the recent-cities heading secondary to the page and weather headings. */
+.recent-cities h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+/* Wrap the city buttons without horizontal scrolling. */
+.recent-city-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Allow long names to wrap inside their button on narrow screens. */
+.recent-city-list li {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
 /* Use a light sky for the day card and keep readings on translucent tiles. */
 .weather-card {
   --reading-background: #ffffff80;
@@ -172,6 +199,40 @@ h1 {
   border-color: #263e66;
   color: #f7fbff;
   background: linear-gradient(140deg, #142541, #284975);
+}
+
+/* Let the unit toggle wrap below the location when space is limited. */
+.weather-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+/* Make the toggle legible on both the day and night backgrounds. */
+.temperature-unit {
+  padding: 0.35rem 0.65rem;
+  border: 1px solid currentColor;
+  border-radius: 0.65rem;
+  color: inherit;
+  background: var(--reading-background);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+/* Show when the Fahrenheit toggle is active. */
+.temperature-unit[aria-pressed="true"] {
+  border-color: #185a8e;
+  color: #fff;
+  background: #185a8e;
+}
+
+/* Keep the keyboard focus ring distinct from the toggle border. */
+.temperature-unit:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 
 /* Place the country directly beneath the current-weather heading. */
