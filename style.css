@@ -1,7 +1,7 @@
-/* Set a neutral backdrop and use the device's Persian-capable fonts. */
+/* Set a neutral backdrop and use Vazirmatn with system font fallbacks. */
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
+  font-family: 'Vazirmatn', system-ui, sans-serif;
   line-height: 1.6;
   color: #132a40;
   background: #f2f6fb;
