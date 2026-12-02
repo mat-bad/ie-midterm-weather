@@ -29,8 +29,13 @@
       </section>
 
       <section id="current-weather" class="weather-card" aria-labelledby="weather-title" hidden>
-        <h2 id="weather-title" tabindex="-1">هوای فعلی <bdi id="weather-city"></bdi></h2>
-        <p id="weather-country" class="weather-country" dir="auto"></p>
+        <div class="weather-heading">
+          <div>
+            <h2 id="weather-title" tabindex="-1">هوای فعلی <bdi id="weather-city"></bdi></h2>
+            <p id="weather-country" class="weather-country" dir="auto"></p>
+          </div>
+          <button id="temperature-unit" class="temperature-unit" type="button" aria-pressed="false">نمایش به فارنهایت</button>
+        </div>
         <p id="weather-source" class="weather-source" hidden></p>
 
         <div class="weather-summary">

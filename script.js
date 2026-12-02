@@ -8,6 +8,7 @@ const cityOptionTemplate = document.querySelector('#city-option');
 const weatherCard = document.querySelector('#current-weather');
 const weatherTitle = document.querySelector('#weather-title');
 const weatherSource = document.querySelector('#weather-source');
+const temperatureUnit = document.querySelector('#temperature-unit');
 const forecast = document.querySelector('#forecast');
 const forecastDays = document.querySelector('#forecast-days');
 const forecastDayTemplate = document.querySelector('#forecast-day');
@@ -29,6 +30,7 @@ const DAILY_FIELDS = [
 const FORECAST_DAYS = 7;
 const MINUTE_MS = 60_000;
 const CACHE_MAX_AGE = 30 * MINUTE_MS;
+const TEMPERATURE_UNIT_KEY = 'weather:temperature-unit';
 
 const WEATHER_CONDITIONS = [
   { codes: [0], description: 'صاف', symbol: '☀️' },
@@ -49,6 +51,8 @@ const CITY_SEARCH_ERROR = 'جست‌وجوی شهر انجام نشد. دوبا�
 const WEATHER_REFRESH_ERROR = 'دریافت وضعیت هوا انجام نشد. دوباره تلاش کنید.';
 const numberFormat = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 2 });
 const weekdayFormat = new Intl.DateTimeFormat('fa-IR', { weekday: 'long', timeZone: 'UTC' });
+let useFahrenheit = readTemperaturePreference();
+let displayedWeather = null;
 
 // Distinguish failed requests from responses with unreadable data.
 class WeatherRequestError extends Error {}
@@ -159,6 +163,35 @@ function saveWeather(city, response) {
   }
 }
 
+// Use Celsius by default, including when browser storage is unavailable.
+function readTemperaturePreference() {
+  try {
+    return localStorage.getItem(TEMPERATURE_UNIT_KEY) === 'F';
+  } catch {
+    return false;
+  }
+}
+
+// Convert a Celsius measurement for display while leaving the API value intact.
+function formatTemperature(celsius) {
+  const value = useFahrenheit ? celsius * 9 / 5 + 32 : celsius;
+  const unit = useFahrenheit ? '°F' : '°C';
+  return `${numberFormat.format(value)} ${unit}`;
+}
+
+// Apply the saved preference to the displayed readings without requesting data.
+function toggleTemperatureUnit() {
+  if (!displayedWeather) return;
+
+  useFahrenheit = !useFahrenheit;
+  try {
+    localStorage.setItem(TEMPERATURE_UNIT_KEY, useFahrenheit ? 'F' : 'C');
+  } catch {
+    // The selected unit can still be used for the current visit.
+  }
+  renderWeatherReadings(displayedWeather.city, displayedWeather.response);
+}
+
 // Use the statement's weather code groups for the text and symbol.
 function weatherCondition(code) {
   return WEATHER_CONDITIONS.find(condition => condition.codes.includes(code)) ?? UNKNOWN_CONDITION;
@@ -192,8 +225,8 @@ function showCurrentWeather(city, current) {
   const condition = weatherCondition(current.weather_code);
   document.querySelector('#weather-city').textContent = city.name;
   document.querySelector('#weather-country').textContent = city.country || UNKNOWN_COUNTRY;
-  document.querySelector('#temperature').textContent = `${numberFormat.format(current.temperature_2m)} °C`;
-  document.querySelector('#feels-like').textContent = `${numberFormat.format(current.apparent_temperature)} °C`;
+  document.querySelector('#temperature').textContent = formatTemperature(current.temperature_2m);
+  document.querySelector('#feels-like').textContent = formatTemperature(current.apparent_temperature);
   document.querySelector('#humidity').textContent = `${numberFormat.format(current.relative_humidity_2m)}٪`;
   document.querySelector('#wind').textContent = `${numberFormat.format(current.wind_speed_10m)} km/h`;
   document.querySelector('#weather-description').textContent = condition.description;
@@ -215,8 +248,8 @@ function showForecast(daily) {
     const condition = weatherCondition(daily.weather_code[index]);
     card.querySelector('.forecast-symbol').textContent = condition.symbol;
     card.querySelector('.forecast-description').textContent = condition.description;
-    card.querySelector('.forecast-high').textContent = `${numberFormat.format(daily.temperature_2m_max[index])} °C`;
-    card.querySelector('.forecast-low').textContent = `${numberFormat.format(daily.temperature_2m_min[index])} °C`;
+    card.querySelector('.forecast-high').textContent = formatTemperature(daily.temperature_2m_max[index]);
+    card.querySelector('.forecast-low').textContent = formatTemperature(daily.temperature_2m_min[index]);
     card.querySelector('.forecast-rain').textContent = `${numberFormat.format(daily.precipitation_probability_max[index])}٪`;
     cards.append(card);
   }
@@ -226,16 +259,24 @@ function showForecast(daily) {
 
 // Hide both weather sections until data for the selected city is ready.
 function hideWeather() {
+  displayedWeather = null;
   weatherCard.hidden = true;
   forecast.hidden = true;
 }
 
-// Replace all weather sections and identify the source when readings are saved.
-function showWeather(city, response, source = '') {
-  weatherSource.textContent = source;
-  weatherSource.hidden = !source;
+// Render both sections and reflect the selected unit on the toggle.
+function renderWeatherReadings(city, response) {
+  temperatureUnit.setAttribute('aria-pressed', useFahrenheit);
   showCurrentWeather(city, response.current);
   showForecast(response.daily);
+}
+
+// Replace all weather sections and identify the source when readings are saved.
+function showWeather(city, response, source = '') {
+  displayedWeather = { city, response };
+  weatherSource.textContent = source;
+  weatherSource.hidden = !source;
+  renderWeatherReadings(city, response);
   message.textContent = '';
 }
 
@@ -334,3 +375,4 @@ function clearInputError() {
 
 searchForm.addEventListener('submit', search);
 cityInput.addEventListener('input', clearInputError);
+temperatureUnit.addEventListener('click', toggleTemperatureUnit);
