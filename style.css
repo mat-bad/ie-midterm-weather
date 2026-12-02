@@ -181,6 +181,12 @@ h1 {
   overflow-wrap: anywhere;
 }
 
+/* Identify saved readings without interrupting the weather summary. */
+.weather-source {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+}
+
 /* Keep the primary reading and weather condition together when space allows. */
 .weather-summary {
   display: flex;

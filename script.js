@@ -7,6 +7,7 @@ const cityList = document.querySelector('#city-list');
 const cityOptionTemplate = document.querySelector('#city-option');
 const weatherCard = document.querySelector('#current-weather');
 const weatherTitle = document.querySelector('#weather-title');
+const weatherSource = document.querySelector('#weather-source');
 const forecast = document.querySelector('#forecast');
 const forecastDays = document.querySelector('#forecast-days');
 const forecastDayTemplate = document.querySelector('#forecast-day');
@@ -26,6 +27,8 @@ const DAILY_FIELDS = [
   'precipitation_probability_max',
 ];
 const FORECAST_DAYS = 7;
+const MINUTE_MS = 60_000;
+const CACHE_MAX_AGE = 30 * MINUTE_MS;
 
 const WEATHER_CONDITIONS = [
   { codes: [0], description: 'صاف', symbol: '☀️' },
@@ -86,20 +89,25 @@ async function fetchWeather(city) {
     forecast_days: FORECAST_DAYS,
   }).toString();
   const response = await requestJson(url);
+  if (!isWeatherResponse(response)) {
+    throw new Error('Invalid weather response');
+  }
+  return response;
+}
+
+// Validate current measurements and aligned daily data from either source.
+function isWeatherResponse(response) {
   const current = response?.current;
   // Incomplete readings cannot be rendered as measurements.
   if (!current || !CURRENT_FIELDS.every(field => Number.isFinite(current[field])) ||
       (current.is_day !== 0 && current.is_day !== 1)) {
-    throw new Error('Invalid current weather response');
+    return false;
   }
 
   const daily = response.daily;
   // Keep date and measurement arrays aligned before rendering their entries by index.
-  if (!isForecastSeries(daily?.time) || !daily.time.every(isForecastDate) ||
-      !DAILY_FIELDS.every(field => isForecastSeries(daily[field]) && daily[field].every(Number.isFinite))) {
-    throw new Error('Invalid daily forecast response');
-  }
-  return response;
+  return isForecastSeries(daily?.time) && daily.time.every(isForecastDate) &&
+    DAILY_FIELDS.every(field => isForecastSeries(daily[field]) && daily[field].every(Number.isFinite));
 }
 
 // Require one entry per forecast card.
@@ -110,6 +118,35 @@ function isForecastSeries(values) {
 // Verify the city-local calendar date can be used to format the weekday.
 function isForecastDate(date) {
   return typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(Date.parse(date));
+}
+
+// Give matching coordinates one cache entry regardless of the search spelling.
+function weatherCacheKey(city) {
+  return `weather:forecast:${city.latitude},${city.longitude}`;
+}
+
+// Allow a live request if storage is unavailable, corrupt, or invalid.
+function readCachedWeather(city) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(weatherCacheKey(city)));
+    if (Number.isFinite(saved?.receivedAt) && saved.receivedAt <= Date.now() &&
+        isWeatherResponse(saved.response)) {
+      return saved;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+// Save the complete response and its receipt time for future searches.
+function saveWeather(city, response) {
+  try {
+    const entry = { receivedAt: Date.now(), response };
+    localStorage.setItem(weatherCacheKey(city), JSON.stringify(entry));
+  } catch {
+    // The live result can still be displayed when storage is blocked or full.
+  }
 }
 
 // Use the statement's weather code groups for the text and symbol.
@@ -183,14 +220,32 @@ function hideWeather() {
   forecast.hidden = true;
 }
 
-// Use the same weather request and display for automatic and manual city selection.
-async function loadWeather(city) {
-  hideWeather();
-  message.textContent = 'در حال دریافت وضعیت هوا…';
-  const response = await fetchWeather(city);
+// Replace all weather sections and identify the source when readings are saved.
+function showWeather(city, response, source = '') {
+  weatherSource.textContent = source;
+  weatherSource.hidden = !source;
   showCurrentWeather(city, response.current);
   showForecast(response.daily);
   message.textContent = '';
+}
+
+// Use the same weather request and display for automatic and manual city selection.
+async function loadWeather(city) {
+  hideWeather();
+  const cached = readCachedWeather(city);
+  if (cached) {
+    const age = Date.now() - cached.receivedAt;
+    if (age < CACHE_MAX_AGE) {
+      const minutes = numberFormat.format(Math.floor(age / MINUTE_MS));
+      showWeather(city, cached.response, `داده از حافظهٔ موقت · دریافت‌شده ${minutes} دقیقه پیش`);
+      return;
+    }
+  }
+
+  message.textContent = 'در حال دریافت وضعیت هوا…';
+  const response = await fetchWeather(city);
+  saveWeather(city, response);
+  showWeather(city, response);
 }
 
 // Fetch weather for an explicit choice and return focus to it if the request fails.
