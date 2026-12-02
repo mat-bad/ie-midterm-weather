@@ -240,3 +240,83 @@ h1 {
 .weather-details dd {
   font-weight: 700;
 }
+
+/* Place the daily outlook below the current conditions. */
+.forecast {
+  margin-block-start: 1.5rem;
+}
+
+/* Space the forecast heading above the list. */
+.forecast h2 {
+  margin: 0 0 0.65rem;
+  font-size: 1.25rem;
+}
+
+/* Put seven equal-width days in one row at the wider viewport sizes. */
+.forecast-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Let long Persian descriptions wrap inside the narrowest columns. */
+.forecast-day {
+  padding: 0.55rem 0.25rem;
+  border: 1px solid #d5e0eb;
+  border-radius: 0.75rem;
+  background: #fff;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* Use a compact day heading to fit all weekday names. */
+.forecast-day h3 {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+/* Reserve equal space for conditions with one or two lines of text. */
+.forecast-condition {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-block-size: 3.5rem;
+  margin: 0.35rem 0 0.65rem;
+  color: #334d65;
+  font-size: 0.75rem;
+}
+
+/* Make the weather symbol easy to identify at a glance. */
+.forecast-symbol {
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+/* Space the forecast measurements while keeping each label with its value. */
+.forecast-day dl {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  font-size: 0.75rem;
+}
+
+/* Give forecast values more emphasis than their labels. */
+.forecast-day dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* Stack the seven forecast cards below 600 px. */
+@media (width < 600px) {
+  /* Keep all cards within the page width. */
+  .forecast-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Use the available width to show the day and its readings together. */
+  .forecast-day dl {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

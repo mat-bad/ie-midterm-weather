@@ -60,6 +60,11 @@
           </div>
         </dl>
       </section>
+
+      <section id="forecast" class="forecast" aria-labelledby="forecast-title" hidden>
+        <h2 id="forecast-title">پیش‌بینی هفت‌روزه</h2>
+        <ol id="forecast-days" class="forecast-grid"></ol>
+      </section>
     </main>
 
     <template id="city-option">
@@ -68,6 +73,30 @@
           <bdi class="city-name"></bdi>
           <span class="city-region"><bdi class="city-province"></bdi>، <bdi class="city-country"></bdi></span>
         </button>
+      </li>
+    </template>
+
+    <template id="forecast-day">
+      <li class="forecast-day">
+        <h3><time></time></h3>
+        <p class="forecast-condition">
+          <span class="forecast-symbol" aria-hidden="true"></span>
+          <span class="forecast-description"></span>
+        </p>
+        <dl>
+          <div>
+            <dt>بیشینه</dt>
+            <dd><bdi class="forecast-high" dir="ltr"></bdi></dd>
+          </div>
+          <div>
+            <dt>کمینه</dt>
+            <dd><bdi class="forecast-low" dir="ltr"></bdi></dd>
+          </div>
+          <div>
+            <dt>احتمال بارش</dt>
+            <dd><bdi class="forecast-rain" dir="ltr"></bdi></dd>
+          </div>
+        </dl>
       </li>
     </template>
   </body>
