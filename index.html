@@ -11,6 +11,64 @@
   <body>
     <main>
       <h1>هوای شهر من</h1>
+
+      <form id="city-search" class="search-form" novalidate>
+        <label for="city-name">نام شهر</label>
+        <div class="search-controls">
+          <input id="city-name" type="search" dir="auto" autocomplete="off" placeholder="مثلاً تبریز"
+                 aria-errormessage="message" required>
+          <button id="search-button" type="submit">جست‌وجو</button>
+        </div>
+      </form>
+
+      <p id="message" class="message" role="status" aria-atomic="true"></p>
+
+      <section id="city-results" class="city-results" aria-labelledby="city-results-title" hidden>
+        <h2 id="city-results-title">شهر مورد نظر را انتخاب کنید</h2>
+        <ul id="city-list"></ul>
+      </section>
+
+      <section id="current-weather" class="weather-card" aria-labelledby="weather-title" hidden>
+        <h2 id="weather-title" tabindex="-1">هوای فعلی <bdi id="weather-city"></bdi></h2>
+        <p id="weather-country" class="weather-country" dir="auto"></p>
+
+        <div class="weather-summary">
+          <dl class="current-temperature">
+            <div>
+              <dt>دمای فعلی</dt>
+              <dd><bdi id="temperature" dir="ltr"></bdi></dd>
+            </div>
+          </dl>
+          <p class="weather-condition">
+            <span id="weather-symbol" aria-hidden="true"></span>
+            <span id="weather-description"></span>
+          </p>
+        </div>
+
+        <dl class="weather-details">
+          <div>
+            <dt>دمای احساسی</dt>
+            <dd><bdi id="feels-like" dir="ltr"></bdi></dd>
+          </div>
+          <div>
+            <dt>رطوبت</dt>
+            <dd><bdi id="humidity" dir="ltr"></bdi></dd>
+          </div>
+          <div>
+            <dt>سرعت باد</dt>
+            <dd><bdi id="wind" dir="ltr"></bdi></dd>
+          </div>
+        </dl>
+      </section>
     </main>
+
+    <template id="city-option">
+      <li>
+        <button class="city-option" type="button">
+          <bdi class="city-name"></bdi>
+          <span class="city-region"><bdi class="city-province"></bdi>، <bdi class="city-country"></bdi></span>
+        </button>
+      </li>
+    </template>
   </body>
 </html>
