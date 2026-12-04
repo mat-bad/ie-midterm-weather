@@ -1,0 +1,7 @@
+هوای شهر من
+
+Public GitHub repository URL
+https://github.com/mat-bad/ie-midterm-weather
+
+Live GitHub Pages URL
+https://mat-bad.github.io/ie-midterm-weather/
